@@ -1,5 +1,15 @@
-import { BarChart3, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { useState } from 'react';
+import { BarChart3, TrendingUp, TrendingDown, DollarSign, BarChart as BarChartIcon, PieChart as PieChartIcon } from 'lucide-react';
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
+const revenueData = [
+  { month: 'Tháng 1', doanhThu: 50000000 },
+  { month: 'Tháng 2', doanhThu: 100000000 },
+  { month: 'Tháng 3', doanhThu: 150000000 },
+  { month: 'Tháng 4', doanhThu: 200000000 },
+  { month: 'Tháng 5', doanhThu: 180000000 },
+  { month: 'Tháng 6', doanhThu: 220000000 },
+];
 
 const trendData = [
   { month: 'Tháng 1', doanhThu: 45000000, donHang: 320, huyDon: 15 },
@@ -11,6 +21,10 @@ const trendData = [
 ];
 
 export default function Reports() {
+  const [chartType, setChartType] = useState<'bar' | 'pie'>('bar');
+
+  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+
   return (
     <div>
       <h1 className="text-3xl font-bold text-gray-900 mb-6">Báo cáo & Thống kê</h1>
@@ -19,25 +33,95 @@ export default function Reports() {
         <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-gray-900">Doanh thu theo tháng</h2>
-            <BarChart3 className="w-6 h-6 text-blue-600" />
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setChartType('bar')}
+                className={`p-2 rounded-lg transition-colors ${
+                  chartType === 'bar'
+                    ? 'bg-blue-100 text-blue-600'
+                    : 'text-gray-400 hover:text-gray-600'
+                }`}
+                title="Biểu đồ cột"
+              >
+                <BarChartIcon className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setChartType('pie')}
+                className={`p-2 rounded-lg transition-colors ${
+                  chartType === 'pie'
+                    ? 'bg-blue-100 text-blue-600'
+                    : 'text-gray-400 hover:text-gray-600'
+                }`}
+                title="Biểu đồ tròn"
+              >
+                <PieChartIcon className="w-5 h-5" />
+              </button>
+            </div>
           </div>
-          <div className="space-y-4">
-            {['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4'].map((month, index) => (
-              <div key={month} className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">{month}</span>
-                <div className="flex items-center gap-4">
-                  <div className="w-32 bg-gray-200 rounded-full h-2">
-                    <div
-                      className="bg-blue-600 h-2 rounded-full"
-                      style={{ width: `${(index + 1) * 25}%` }}
-                    ></div>
-                  </div>
-                  <span className="text-sm font-medium text-gray-900 w-24 text-right">
-                    {((index + 1) * 50000000).toLocaleString('vi-VN')}₫
-                  </span>
-                </div>
-              </div>
-            ))}
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              {chartType === 'bar' ? (
+                <BarChart data={revenueData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis 
+                    dataKey="month" 
+                    stroke="#6b7280"
+                    style={{ fontSize: '12px' }}
+                  />
+                  <YAxis 
+                    stroke="#6b7280"
+                    style={{ fontSize: '12px' }}
+                    tickFormatter={(value) => `${(value / 1000000).toFixed(0)}M`}
+                  />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: '#fff', 
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      padding: '8px'
+                    }}
+                    formatter={(value: number) => [`${(value / 1000000).toFixed(1)}M ₫`, 'Doanh thu']}
+                  />
+                  <Bar 
+                    dataKey="doanhThu" 
+                    fill="#3b82f6" 
+                    radius={[8, 8, 0, 0]}
+                  />
+                </BarChart>
+              ) : (
+                <PieChart>
+                  <Pie
+                    data={revenueData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="doanhThu"
+                    nameKey="month"
+                  >
+                    {revenueData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: '#fff', 
+                      border: '1px solid #e5e7eb',
+                      borderRadius: '8px',
+                      padding: '8px'
+                    }}
+                    formatter={(value: number, name: string, props: any) => {
+                      return [`${(value / 1000000).toFixed(1)}M ₫`, props.payload.month];
+                    }}
+                  />
+                  <Legend 
+                    wrapperStyle={{ fontSize: '12px' }}
+                  />
+                </PieChart>
+              )}
+            </ResponsiveContainer>
           </div>
         </div>
 

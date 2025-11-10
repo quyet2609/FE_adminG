@@ -9,6 +9,8 @@ import Orders from './pages/Orders';
 import Categories from './pages/Categories';
 import Banners from './pages/Banners';
 import Customers from './pages/Customers';
+import Accounts from './pages/Accounts';
+import Reviews from './pages/Reviews';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 
@@ -32,6 +34,8 @@ function App() {
             <Route path="categories" element={<Categories />} />
             <Route path="banners" element={<Banners />} />
             <Route path="customers" element={<Customers />} />
+            <Route path="accounts" element={<Accounts />} />
+            <Route path="reviews" element={<Reviews />} />
             <Route path="reports" element={<Reports />} />
             <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />
