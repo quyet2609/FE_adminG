@@ -170,6 +170,9 @@ export default function Reviews() {
     return matchesSearch && matchesStatus;
   });
 
+  // Tính số lượng đánh giá tiêu cực (rating <= 2)
+  const negativeReviewsCount = reviews.filter((review) => review.rating <= 2).length;
+
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
       approved: 'bg-green-100 text-green-800',
@@ -207,7 +210,15 @@ export default function Reviews() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Quản lý đánh giá sản phẩm</h1>
+        <div className="flex items-center gap-4">
+          <h1 className="text-3xl font-bold text-gray-900">Quản lý đánh giá sản phẩm</h1>
+          <div className="flex items-center gap-2 px-4 py-2 bg-red-50 border border-red-200 rounded-lg">
+            <AlertTriangle className="w-5 h-5 text-red-600" />
+            <span className="text-sm font-semibold text-red-900">
+              Đánh giá tiêu cực: <span className="text-lg">{negativeReviewsCount}</span>
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="bg-white rounded-lg shadow border border-gray-200">

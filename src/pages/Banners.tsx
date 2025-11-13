@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Search, Edit, Trash2, Eye, Calendar, Image as ImageIcon, Clock } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Calendar, Clock } from 'lucide-react';
 
 interface Banner {
   id: number;
@@ -16,7 +16,7 @@ export default function Banners() {
     {
       id: 1,
       title: 'Khuyến mãi mùa hè',
-      image: 'https://via.placeholder.com/800x300/4F46E5/FFFFFF?text=Banner+1',
+      image: '/banner hè.avif',
       startDate: '2024-01-01',
       endDate: '2024-12-31',
       status: 'active',
@@ -25,7 +25,7 @@ export default function Banners() {
     {
       id: 2,
       title: 'Giảm giá Black Friday',
-      image: 'https://via.placeholder.com/800x300/10B981/FFFFFF?text=Banner+2',
+      image: '/banner black friday.avif',
       startDate: '2024-11-20',
       endDate: '2024-11-30',
       status: 'scheduled',
@@ -34,11 +34,56 @@ export default function Banners() {
     {
       id: 3,
       title: 'Tết Nguyên Đán',
-      image: 'https://via.placeholder.com/800x300/EF4444/FFFFFF?text=Banner+3',
+      image: '/banner tết.jpg',
       startDate: '2024-01-01',
       endDate: '2024-01-15',
       status: 'expired',
       createdAt: '2023-12-20',
+    },
+    {
+      id: 4,
+      title: 'Halloween',
+      image: '/banner halloween.jpg',
+      startDate: '2024-10-25',
+      endDate: '2024-11-01',
+      status: 'scheduled',
+      createdAt: '2024-01-20',
+    },
+    {
+      id: 5,
+      title: 'Giáng Sinh',
+      image: '/banner marry chrimas.webp',
+      startDate: '2024-12-20',
+      endDate: '2024-12-31',
+      status: 'scheduled',
+      createdAt: '2024-01-25',
+    },
+    {
+      id: 6,
+      title: 'Ngày Nhà giáo Việt Nam',
+      image: '/banner ngày nhà giáo Việt Nam.png',
+      startDate: '2024-11-15',
+      endDate: '2024-11-25',
+      status: 'scheduled',
+      createdAt: '2024-01-30',
+    },
+    {
+      id: 7,
+      title: 'Quốc khánh',
+      image: '/banner quốc khánh.jpg',
+      startDate: '2024-09-01',
+      endDate: '2024-09-05',
+      status: 'scheduled',
+      createdAt: '2024-02-01',
+    },
+    {
+      id: 8,
+      title: 'Sale 20/10',
+      image: '/sale 20.10.png',
+      startDate: '2024-10-15',
+      endDate: '2024-10-25',
+      status: 'scheduled',
+      createdAt: '2024-02-05',
     },
   ]);
 
@@ -122,7 +167,6 @@ export default function Banners() {
     }
 
     if (editingBanner) {
-      // Cập nhật banner
       setBanners(
         banners.map((banner) =>
           banner.id === editingBanner.id
@@ -135,7 +179,6 @@ export default function Banners() {
         )
       );
     } else {
-      // Thêm banner mới
       const newBanner: Banner = {
         id: banners.length + 1,
         ...formData,
@@ -262,8 +305,7 @@ export default function Banners() {
           </div>
         </div>
       </div>
-
-      {/* Modal thêm/sửa banner */}
+              
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto m-4">

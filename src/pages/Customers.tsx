@@ -10,9 +10,9 @@ interface Customer {
   totalSpent: number;
   joinDate: string;
   lastPurchaseDate: string;
-  purchaseFrequency: number; // Số lần mua trong 30 ngày
+  purchaseFrequency: number; 
   averageOrderValue: number;
-  returnRate: number; // Tỷ lệ quay lại (%)
+  returnRate: number;   
   customerType: 'vip' | 'regular' | 'occasional' | 'new';
 }
 
@@ -124,7 +124,6 @@ export default function Customers() {
     return texts[type] || type;
   };
 
-  // Cập nhật thời gian hiện tại mỗi giây
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -133,23 +132,20 @@ export default function Customers() {
     return () => clearInterval(timer);
   }, []);
 
-  // Tự động refresh dữ liệu mỗi 30 giây
   useEffect(() => {
     const interval = setInterval(() => {
       setIsRefreshing(true);
-      // Simulate API call
       setTimeout(() => {
         setLastUpdate(new Date());
         setIsRefreshing(false);
       }, 1000);
-    }, 30000); // 30 giây
+    }, 30000);
 
     return () => clearInterval(interval);
   }, []);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1000));
     setLastUpdate(new Date());
     setIsRefreshing(false);
@@ -189,8 +185,7 @@ export default function Customers() {
           </button>
         </div>
       </div>
-
-      {/* Thống kê tổng quan */}
+      
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-white rounded-lg shadow border border-gray-200 p-4">
           <div className="flex items-center justify-between">

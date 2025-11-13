@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState } from 'react';
+import type { ReactNode } from 'react';
 
 interface User {
   id: string;
@@ -17,14 +18,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
-    // Kiểm tra localStorage khi khởi động
     const savedUser = localStorage.getItem('admin_user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    // Simulate API call - trong thực tế sẽ gọi API thật
-    // Demo: chỉ cần email và password không rỗng
     if (email && password) {
       const userData: User = {
         id: '1',

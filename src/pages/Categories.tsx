@@ -18,7 +18,7 @@ interface Category {
 
 export default function Categories() {
   const { user } = useAuth();
-  const isAdmin = user?.email === 'admin@example.com' || true; // Demo: cho phép tất cả, trong thực tế sẽ check role
+  const isAdmin = user?.email === 'admin@example.com' || true; 
 
   const [categories, setCategories] = useState<Category[]>([
     { 
@@ -202,7 +202,6 @@ export default function Categories() {
     e.preventDefault();
     
     if (editingCategory) {
-      // Cập nhật danh mục
       setCategories(
         categories.map((cat) =>
           cat.id === editingCategory.id
@@ -215,7 +214,6 @@ export default function Categories() {
         )
       );
     } else {
-      // Thêm danh mục mới
       const newCategory: Category = {
         id: categories.length + 1,
         ...formData,
@@ -247,11 +245,9 @@ export default function Categories() {
     }
   };
 
-  // Hàm lấy icon dựa trên tên danh mục
   const getCategoryIcon = (name: string) => {
     const nameLower = name.toLowerCase();
     
-    // Mapping các từ khóa trong tên danh mục với icon tương ứng
     if (nameLower.includes('thời trang') || nameLower.includes('thoi trang')) {
       return Shirt;
     } else if (nameLower.includes('giày') || nameLower.includes('giay') || nameLower.includes('dép') || nameLower.includes('dep')) {
@@ -276,13 +272,11 @@ export default function Categories() {
       return Bike;
     } else if (nameLower.includes('đồng hồ') || nameLower.includes('dong ho')) {
       return Watch;
-    }
-    
-    // Mặc định trả về FolderTree nếu không tìm thấy
+    }  
     return FolderTree;
   };
 
-  // Hàm tạo thumbnail dựa trên tên danh mục
+
   const generateThumbnail = (name: string) => {
     const colors = [
       'bg-gradient-to-br from-blue-400 to-blue-600',
@@ -295,7 +289,6 @@ export default function Categories() {
       'bg-gradient-to-br from-teal-400 to-teal-600',
     ];
     
-    // Chọn màu dựa trên hash của tên
     const colorIndex = name.charCodeAt(0) % colors.length;
     const IconComponent = getCategoryIcon(name);
     
@@ -306,18 +299,14 @@ export default function Categories() {
     );
   };
 
-  // Lọc danh mục
+
   const filteredCategories = useMemo(() => {
     return categories.filter((category) => {
-      // Lọc theo tìm kiếm
       const matchesSearch = 
         category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         category.slug.toLowerCase().includes(searchTerm.toLowerCase());
-      
-      // Lọc theo trạng thái
       const matchesStatus = statusFilter === 'all' || category.status === statusFilter;
       
-      // Lọc theo số lượng sản phẩm
       let matchesProductCount = true;
       if (productCountFilter === '0-50') {
         matchesProductCount = category.products >= 0 && category.products <= 50;
@@ -327,7 +316,6 @@ export default function Categories() {
         matchesProductCount = category.products > 100;
       }
       
-      // Lọc theo ngày tạo
       let matchesDate = true;
       if (dateFrom || dateTo) {
         const categoryDate = new Date(category.createdAt);
@@ -385,10 +373,8 @@ export default function Categories() {
         </div>
       )}
 
-      {/* Bộ lọc và tìm kiếm */}
       <div className="bg-white rounded-lg shadow border border-gray-200 mb-6">
         <div className="p-4 space-y-4">
-          {/* Tìm kiếm */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
@@ -400,9 +386,7 @@ export default function Categories() {
             />
           </div>
 
-          {/* Bộ lọc */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-gray-200">
-            {/* Lọc theo trạng thái */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Trạng thái
@@ -418,7 +402,6 @@ export default function Categories() {
               </select>
             </div>
 
-            {/* Lọc theo số lượng sản phẩm */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Số lượng sản phẩm
@@ -435,7 +418,6 @@ export default function Categories() {
               </select>
             </div>
 
-            {/* Lọc theo ngày tạo */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Ngày tạo (từ - đến)
@@ -458,7 +440,6 @@ export default function Categories() {
               </div>
             </div>
 
-            {/* Nút xóa bộ lọc */}
             <div className="flex items-end">
               <button
                 onClick={clearFilters}
@@ -538,7 +519,6 @@ export default function Categories() {
         </div>
       )}
 
-      {/* Modal thêm/sửa danh mục */}
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md m-4">
@@ -625,8 +605,7 @@ export default function Categories() {
           </div>
         </div>
       )}
-
-      {/* Modal xóa danh mục */}
+  
       {showDeleteModal && selectedCategory && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md m-4">

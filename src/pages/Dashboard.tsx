@@ -33,17 +33,14 @@ const stats = [
   },
 ];
 
-// Mục tiêu cố định cho từng loại view
-const TARGET_DAILY = 3500000; // 3.5M mỗi ngày
-const TARGET_MONTHLY = 100000000; // 100M mỗi tháng
-const TARGET_YEARLY = 1000000000; // 1B mỗi năm
+const TARGET_DAILY = 3500000; 
+const TARGET_MONTHLY = 100000000; 
+const TARGET_YEARLY = 1000000000; 
 
-// Dữ liệu doanh thu theo ngày (30 ngày gần nhất)
 const generateDailyData = () => {
   const data = [];
   const today = new Date();
-  // Base revenue với xu hướng tăng nhẹ và biến động tự nhiên
-  let baseRevenue = 3500000; // Bắt đầu từ 3.5M
+  let baseRevenue = 3500000; 
   
   for (let i = 29; i >= 0; i--) {
     const date = new Date(today);
@@ -51,12 +48,9 @@ const generateDailyData = () => {
     const day = date.getDate();
     const month = date.getMonth() + 1;
     
-    // Xu hướng tăng nhẹ theo thời gian
-    const trend = (29 - i) * 50000; // Tăng 50k mỗi ngày
-    // Biến động tự nhiên (cuối tuần thấp hơn, giữa tuần cao hơn)
+    const trend = (29 - i) * 50000; 
     const dayOfWeek = date.getDay();
     const weekendFactor = (dayOfWeek === 0 || dayOfWeek === 6) ? -0.15 : 0.1;
-    // Biến động ngẫu nhiên nhẹ
     const randomVariation = (Math.random() - 0.5) * 800000;
     
     const revenue = Math.max(2000000, baseRevenue + trend + (baseRevenue * weekendFactor) + randomVariation);
@@ -69,7 +63,6 @@ const generateDailyData = () => {
   return data;
 };
 
-// Dữ liệu doanh thu theo tháng - có xu hướng tăng trưởng tự nhiên
 const revenueDataMonthly = [
   { period: 'T1', revenue: 105000000 },
   { period: 'T2', revenue: 112000000 },
@@ -79,7 +72,6 @@ const revenueDataMonthly = [
   { period: 'T6', revenue: 130000000 },
 ];
 
-// Dữ liệu doanh thu theo năm - xu hướng tăng trưởng ổn định
 const revenueDataYearly = [
   { period: '2020', revenue: 1280000000 },
   { period: '2021', revenue: 1420000000 },
@@ -88,7 +80,6 @@ const revenueDataYearly = [
   { period: '2024', revenue: 1880000000 },
 ];
 
-// Dữ liệu phân bổ doanh thu theo danh mục
 const revenueByCategory = [
   { name: 'Điện tử', value: 45000000, color: '#10b981' },
   { name: 'Thời trang', value: 35000000, color: '#3b82f6' },
@@ -96,7 +87,6 @@ const revenueByCategory = [
   { name: 'Thực phẩm', value: 20000000, color: '#f59e0b' },
 ];
 
-// Dữ liệu tăng trưởng theo tuần
 const growthData = [
   { week: 'Tuần 1', growth: 12.5, revenue: 28000000 },
   { week: 'Tuần 2', growth: 15.2, revenue: 32000000 },
@@ -104,7 +94,6 @@ const growthData = [
   { week: 'Tuần 4', growth: 23.5, revenue: 40000000 },
 ];
 
-// Dữ liệu khách hàng
 const customerData = [
   { period: 'Tháng 1', total: 4500, new: 320, returning: 4180 },
   { period: 'Tháng 2', total: 4800, new: 380, returning: 4420 },
@@ -173,7 +162,6 @@ export default function Dashboard() {
     return `${(value / 1000000).toFixed(1)}M₫`;
   };
 
-  // Lấy mục tiêu cố định dựa trên view type
   const getTargetValue = () => {
     switch (viewType) {
       case 'day':
@@ -187,7 +175,6 @@ export default function Dashboard() {
     }
   };
 
-  // Custom Tooltip Content
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (!active || !payload || !payload.length) return null;
 
@@ -224,7 +211,6 @@ export default function Dashboard() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
       
-      {/* Thống kê tổng quan */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -257,8 +243,7 @@ export default function Dashboard() {
           );
         })}
       </div>
-
-      {/* Phần Doanh thu - chỉ có biểu đồ */}
+        
       <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <h2 className="text-xl font-semibold text-gray-900">{getChartTitle()}</h2>
@@ -375,12 +360,15 @@ export default function Dashboard() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  label={(props: any) => {
+                    const { name, percent } = props;
+                    return `${name}: ${((percent as number) * 100).toFixed(0)}%`;
+                  }}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {revenueByCategory.map((entry, index) => (
+                  {revenueByCategory.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
@@ -402,7 +390,7 @@ export default function Dashboard() {
                   contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }}
                 />
                 <Bar dataKey="value" radius={[8, 8, 0, 0]}>
-                  {revenueByCategory.map((entry, index) => (
+                  {revenueByCategory.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Bar>

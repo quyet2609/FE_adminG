@@ -11,8 +11,7 @@ export default function Login() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // Nếu đã đăng nhập, redirect về trang chủ
+  useEffect(() => {   
     if (isAuthenticated) {
       navigate('/');
     }

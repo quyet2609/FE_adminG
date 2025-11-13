@@ -116,7 +116,6 @@ export default function Accounts() {
   const handleToggleStatus = (account: Account) => {
     const action = account.status === 'active' ? 'chặn' : 'mở khóa';
     if (confirm(`Bạn có chắc chắn muốn ${action} tài khoản ${account.email}?`)) {
-      // Trong thực tế sẽ gọi API để cập nhật
       console.log(`${action} tài khoản:`, account.id);
       alert(`Đã ${action} tài khoản ${account.email}`);
     }
@@ -129,7 +128,6 @@ export default function Accounts() {
 
   const handleConfirmReset = () => {
     if (selectedAccount) {
-      // Trong thực tế sẽ gọi API để reset mật khẩu
       console.log('Reset mật khẩu cho:', selectedAccount.id);
       alert(`Đã gửi email reset mật khẩu đến ${selectedAccount.email}`);
       setShowResetModal(false);
@@ -137,7 +135,6 @@ export default function Accounts() {
     }
   };
 
-  // Tính toán dữ liệu đã lọc và phân trang
   const filteredAccounts = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -151,19 +148,14 @@ export default function Accounts() {
     monthAgo.setHours(0, 0, 0, 0);
 
     return accounts.filter((account) => {
-      // Lọc theo tìm kiếm
       const matchesSearch =
         account.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         account.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         account.id.toLowerCase().includes(searchTerm.toLowerCase());
-
-      // Lọc theo vai trò
       const matchesRole = roleFilter === 'all' || account.role === roleFilter;
-
-      // Lọc theo trạng thái
       const matchesStatus = statusFilter === 'all' || account.status === statusFilter;
 
-      // Lọc theo ngày tạo
+
       let matchesDate = true;
       if (dateFilter !== 'all') {
         const accountDate = new Date(account.createdAt);
@@ -182,7 +174,7 @@ export default function Accounts() {
     });
   }, [accounts, searchTerm, roleFilter, statusFilter, dateFilter]);
 
-  // Tính toán phân trang
+
   const totalPages = Math.ceil(filteredAccounts.length / itemsPerPage);
   const paginatedAccounts = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -225,7 +217,7 @@ export default function Accounts() {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    setOpenMenuId(null); // Đóng menu khi chuyển trang
+    setOpenMenuId(null); 
   };
 
   return (
@@ -234,7 +226,6 @@ export default function Accounts() {
         <h1 className="text-3xl font-bold text-gray-900">Quản lý tài khoản</h1>
       </div>
 
-      {/* Tổng số tài khoản */}
       <div className="bg-white rounded-lg shadow border border-gray-200 p-4 mb-6">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-blue-100 rounded-lg">
@@ -249,7 +240,6 @@ export default function Accounts() {
 
       <div className="bg-white rounded-lg shadow border border-gray-200">
         <div className="p-4 space-y-4">
-          {/* Tìm kiếm */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
@@ -264,9 +254,7 @@ export default function Accounts() {
             />
           </div>
 
-          {/* Bộ lọc */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t border-gray-200">
-            {/* Lọc theo vai trò */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Vai trò
@@ -286,7 +274,6 @@ export default function Accounts() {
               </select>
             </div>
 
-            {/* Lọc theo trạng thái */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Trạng thái
@@ -305,7 +292,6 @@ export default function Accounts() {
               </select>
             </div>
 
-            {/* Lọc theo ngày tạo */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Ngày tạo
@@ -325,7 +311,6 @@ export default function Accounts() {
               </select>
             </div>
 
-            {/* Nút xóa bộ lọc */}
             <div className="flex items-end">
               <button
                 onClick={clearFilters}
@@ -516,7 +501,6 @@ export default function Accounts() {
           </div>
         )}
 
-        {/* Phân trang */}
         {totalPages > 1 && (
           <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
             <div className="text-sm text-gray-500">
@@ -554,8 +538,7 @@ export default function Accounts() {
           </div>
         )}
       </div>
-
-      {/* Modal Reset Password */}
+              
       {showResetModal && selectedAccount && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md m-4">

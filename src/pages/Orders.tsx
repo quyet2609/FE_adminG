@@ -20,7 +20,6 @@ export default function Orders() {
   const [maxAmount, setMaxAmount] = useState('');
   const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>('all');
 
-  // Lấy ngày hôm nay
   const today = new Date().toISOString().split('T')[0];
 
   const orders: Order[] = [
@@ -36,7 +35,6 @@ export default function Orders() {
     { id: 1010, customer: 'Hoàng Thị K', total: 650000, status: 'shipped', date: '2024-01-13', paymentMethod: 'bank' },
   ];
 
-  // Tính toán thống kê
   const stats = useMemo(() => {
     const todayOrders = orders.filter(order => order.date === today);
     const totalToday = todayOrders.length;
@@ -55,7 +53,6 @@ export default function Orders() {
     };
   }, [orders, today]);
 
-  // Lọc đơn hàng
   const filteredOrders = useMemo(() => {
     return orders.filter(order => {
       const matchesSearch = 
@@ -64,10 +61,8 @@ export default function Orders() {
       
       const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
       
-      // Lọc theo thời gian
       let matchesDate = true;
       
-      // Ưu tiên lọc theo khoảng ngày (từ - đến) nếu có
       if (dateFrom || dateTo) {
         const orderDate = new Date(order.date);
         orderDate.setHours(0, 0, 0, 0);
@@ -88,7 +83,7 @@ export default function Orders() {
           matchesDate = orderDate <= toDate;
         }
       } else {
-        // Nếu không có khoảng ngày, sử dụng bộ lọc thời gian nhanh
+
         if (dateFilter === 'today') {
           matchesDate = order.date === today;
         } else if (dateFilter === 'week') {
@@ -106,16 +101,14 @@ export default function Orders() {
         }
       }
 
-      // Lọc theo tổng tiền
       let matchesAmount = true;
       if (minAmount) {
-        matchesAmount = order.total >= parseFloat(minAmount) * 1000000; // Chuyển từ M sang số
+        matchesAmount = order.total >= parseFloat(minAmount) * 1000000; 
       }
       if (maxAmount && matchesAmount) {
         matchesAmount = order.total <= parseFloat(maxAmount) * 1000000;
       }
 
-      // Lọc theo phương thức thanh toán
       const matchesPayment = paymentMethodFilter === 'all' || order.paymentMethod === paymentMethodFilter;
 
       return matchesSearch && matchesStatus && matchesDate && matchesAmount && matchesPayment;
@@ -168,7 +161,6 @@ export default function Orders() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold text-gray-900">Quản lý đơn hàng</h1>
 
-      {/* Thống kê */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow-sm p-4 border border-gray-200">
           <div className="flex items-center justify-between">
@@ -233,10 +225,8 @@ export default function Orders() {
         </div>
       </div>
 
-      {/* Bộ lọc và tìm kiếm */}
       <div className="bg-white rounded-lg shadow border border-gray-200">
-        <div className="p-4 border-b border-gray-200 space-y-4">
-          {/* Hàng đầu: Tìm kiếm và lọc nhanh */}
+        <div className="p-4 border-b border-gray-200 space-y-4">  
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -279,9 +269,7 @@ export default function Orders() {
             </div>
           </div>
 
-          {/* Hàng thứ hai: Các bộ lọc nâng cao */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-gray-200">
-            {/* Lọc theo khoảng ngày */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-gray-200">  
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Khoảng ngày (từ - đến)
@@ -303,8 +291,7 @@ export default function Orders() {
                 />
               </div>
             </div>
-
-            {/* Lọc theo tổng tiền */}
+      
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Tổng tiền (triệu VNĐ)
