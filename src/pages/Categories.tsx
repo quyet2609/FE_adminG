@@ -16,6 +16,15 @@ interface Category {
   createdAt: string;
 }
 
+interface CategoryProduct {
+  id: number;
+  name: string;
+  sku: string;
+  price: number;
+  stock: number;
+  thumbnail: string;
+}
+
 export default function Categories() {
   const { user } = useAuth();
   const isAdmin = user?.email === 'admin@example.com' || true; 
@@ -135,6 +144,8 @@ export default function Categories() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [previewCategory, setPreviewCategory] = useState<Category | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     slug: '',
@@ -146,6 +157,22 @@ export default function Categories() {
   const [productCountFilter, setProductCountFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+
+  const categoryProducts: Record<string, CategoryProduct[]> = {
+    'Thời trang': [
+      { id: 1, name: 'Áo thun basic', sku: 'TSHIRT-001', price: 250000, stock: 120, thumbnail: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=200&q=80' },
+      { id: 2, name: 'Quần jeans xanh', sku: 'JEAN-014', price: 650000, stock: 80, thumbnail: 'https://images.unsplash.com/photo-1484519332611-516457305ff6?auto=format&fit=crop&w=200&q=80' },
+      { id: 3, name: 'Đầm midi dạ hội', sku: 'DRESS-005', price: 890000, stock: 34, thumbnail: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=200&q=80' },
+    ],
+    'Giày dép': [
+      { id: 4, name: 'Giày sneaker Air', sku: 'SHOE-201', price: 1250000, stock: 45, thumbnail: 'https://images.unsplash.com/photo-1504593811423-6dd665756598?auto=format&fit=crop&w=200&q=80' },
+      { id: 5, name: 'Sandal quai chéo', sku: 'SHOE-088', price: 450000, stock: 62, thumbnail: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=200&q=80' },
+    ],
+    'Điện tử': [
+      { id: 6, name: 'Tai nghe Bluetooth', sku: 'ELEC-110', price: 790000, stock: 150, thumbnail: 'https://images.unsplash.com/photo-1511376777868-611b54f68947?auto=format&fit=crop&w=200&q=80' },
+      { id: 7, name: 'Laptop Pro 14"', sku: 'ELEC-221', price: 24500000, stock: 12, thumbnail: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=200&q=80' },
+    ],
+  };
 
   const handleOpenModal = (category?: Category) => {
     if (category) {
@@ -243,6 +270,16 @@ export default function Categories() {
       setShowDeleteModal(false);
       setSelectedCategory(null);
     }
+  };
+
+  const handlePreviewCategory = (category: Category) => {
+    setPreviewCategory(category);
+    setShowPreview(true);
+  };
+
+  const closePreview = () => {
+    setPreviewCategory(null);
+    setShowPreview(false);
   };
 
   const getCategoryIcon = (name: string) => {
@@ -349,20 +386,55 @@ export default function Categories() {
     setDateTo('');
   };
 
+  const getStatusBadgeClass = (status: 'active' | 'inactive') => {
+    const palette =
+      status === 'active'
+        ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+        : 'bg-gray-100 text-gray-700 border border-gray-200';
+    return 'px-2.5 py-1 text-xs font-semibold rounded-full ' + palette;
+  };
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Quản lý danh mục</h1>
-        {isAdmin && (
-          <button
-            onClick={() => handleOpenModal()}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <Plus className="w-5 h-5" />
-            Thêm danh mục
-          </button>
-        )}
-      </div>
+    <>
+      <div className="space-y-6">
+        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-2xl p-6 text-white shadow-lg">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-sm uppercase tracking-[0.3em] text-white/70">Inventory</p>
+              <h1 className="text-3xl font-bold mt-2">Quản lý danh mục sản phẩm</h1>
+              <p className="text-white/80 mt-2">
+                Theo dõi hiệu suất danh mục và nhanh chóng xem các sản phẩm nằm trong từng nhóm.
+              </p>
+            </div>
+            {isAdmin && (
+              <button
+                onClick={() => handleOpenModal()}
+                className="inline-flex items-center gap-2 bg-white text-blue-700 font-semibold px-5 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all"
+              >
+                <Plus className="w-5 h-5" />
+                Thêm danh mục
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 text-sm text-white/80">
+            <div className="bg-white/10 rounded-xl p-4 border border-white/20">
+              <p>Tổng danh mục</p>
+              <p className="text-2xl font-semibold text-white">{categories.length}</p>
+            </div>
+            <div className="bg-white/10 rounded-xl p-4 border border-white/20">
+              <p>Đang hoạt động</p>
+              <p className="text-2xl font-semibold text-white">
+                {categories.filter((cat) => cat.status === 'active').length}
+              </p>
+            </div>
+            <div className="bg-white/10 rounded-xl p-4 border border-white/20">
+              <p>Sản phẩm trung bình</p>
+              <p className="text-2xl font-semibold text-white">
+                {Math.round(categories.reduce((sum, cat) => sum + cat.products, 0) / categories.length)}
+              </p>
+            </div>
+          </div>
+        </div>
 
       {!isAdmin && (
         <div className="mb-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-center gap-3">
@@ -373,7 +445,7 @@ export default function Categories() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow border border-gray-200 mb-6">
+      <div className="bg-white rounded-2xl shadow border border-gray-200 mb-6">
         <div className="p-4 space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -457,7 +529,8 @@ export default function Categories() {
         {filteredCategories.map((category) => (
           <div
             key={category.id}
-            className="bg-white rounded-lg shadow border border-gray-200 p-6 hover:shadow-lg transition-shadow"
+            onClick={() => handlePreviewCategory(category)}
+            className="bg-white rounded-2xl shadow border border-gray-200 p-6 hover:shadow-xl transition-shadow cursor-pointer"
           >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -468,13 +541,13 @@ export default function Categories() {
                 </div>
               </div>
               <span
-                className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
                   category.status === 'active'
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                    : 'bg-gray-100 text-gray-700 border border-gray-200'
                 }`}
               >
-                {category.status === 'active' ? 'Hoạt động' : 'Ngừng'}
+                {category.status === 'active' ? 'Hoạt động' : 'Ẩn'}
               </span>
             </div>
             {category.description && (
@@ -493,6 +566,7 @@ export default function Categories() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleOpenModal(category)}
+                    onMouseDown={(e) => e.stopPropagation()}
                     className="p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded-lg transition-colors"
                     title="Sửa danh mục"
                   >
@@ -500,6 +574,7 @@ export default function Categories() {
                   </button>
                   <button
                     onClick={() => handleDelete(category)}
+                    onMouseDown={(e) => e.stopPropagation()}
                     className="p-2 text-red-600 hover:text-red-900 hover:bg-red-50 rounded-lg transition-colors"
                     title="Xóa danh mục"
                   >
@@ -582,7 +657,7 @@ export default function Categories() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="active">Hoạt động</option>
-                    <option value="inactive">Ngừng hoạt động</option>
+                    <option value="inactive">Ẩn</option>
                   </select>
                 </div>
               </div>
@@ -648,5 +723,95 @@ export default function Categories() {
         </div>
       )}
     </div>
+
+    {showPreview && previewCategory && (
+      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <div>
+              <p className="text-xs uppercase tracking-[0.3em] text-gray-400">Danh mục</p>
+              <h3 className="text-2xl font-semibold text-gray-900">{previewCategory.name}</h3>
+              <p className="text-sm text-gray-500 mt-1">
+                {previewCategory.description || 'Chưa có mô tả'}
+              </p>
+            </div>
+            <button
+              onClick={closePreview}
+              className="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="grid md:grid-cols-2 gap-6 px-6 py-6">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-gray-100 p-4 bg-gray-50">
+                <p className="text-xs text-gray-500 uppercase mb-2">Thông tin</p>
+                <div className="flex items-center justify-between text-sm text-gray-600">
+                  <span>Slug</span>
+                  <span className="font-medium text-gray-900">/{previewCategory.slug}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm text-gray-600 mt-2">
+                  <span>Trạng thái</span>
+                  <span className={getStatusBadgeClass(previewCategory.status)}>
+                    {previewCategory.status === 'active' ? 'Hoạt động' : 'Ẩn'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm text-gray-600 mt-2">
+                  <span>Ngày tạo</span>
+                  <span className="font-medium text-gray-900">
+                    {new Date(previewCategory.createdAt).toLocaleDateString('vi-VN')}
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-xl border border-gray-100 p-4">
+                <p className="text-xs text-gray-500 uppercase mb-3">Tóm tắt</p>
+                <div className="flex items-center justify-between text-sm">
+                  <span>Sản phẩm</span>
+                  <span className="font-semibold text-gray-900">{previewCategory.products}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm mt-2">
+                  <span>Danh mục con</span>
+                  <span className="font-semibold text-gray-900">—</span>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-xl border border-gray-100 p-4">
+              <p className="text-xs text-gray-500 uppercase mb-3">Sản phẩm trong danh mục</p>
+              <div className="space-y-3 max-h-72 overflow-y-auto pr-2">
+                {(categoryProducts[previewCategory.name] || []).length === 0 ? (
+                  <div className="text-sm text-gray-500">
+                    Chưa có dữ liệu sản phẩm mẫu cho danh mục này.
+                  </div>
+                ) : (
+                  categoryProducts[previewCategory.name].map((product) => (
+                    <div
+                      key={product.id}
+                      className="flex items-center gap-4 border border-gray-100 rounded-lg p-3"
+                    >
+                      <img
+                        src={product.thumbnail}
+                        alt={product.name}
+                        className="w-14 h-14 rounded-lg object-cover"
+                      />
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-gray-900">{product.name}</p>
+                        <p className="text-xs text-gray-500">SKU: {product.sku}</p>
+                      </div>
+                      <div className="text-right text-sm">
+                        <p className="font-semibold text-gray-900">
+                          {product.price.toLocaleString('vi-VN')}₫
+                        </p>
+                        <p className="text-xs text-gray-500">{product.stock} tồn kho</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

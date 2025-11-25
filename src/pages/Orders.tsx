@@ -1,5 +1,13 @@
 import { useState, useMemo } from 'react';
-import { Search, Eye, Package, ShoppingCart, DollarSign, Clock, TrendingUp, Filter, X } from 'lucide-react';
+import { Search, Eye, Package, ShoppingCart, DollarSign, Clock, TrendingUp, Filter, X, Wallet, FileSpreadsheet } from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell } from 'recharts';
+import * as XLSX from 'xlsx';
+
+interface OrderItem {
+  name: string;
+  quantity: number;
+  price: number;
+}
 
 interface Order {
   id: number;
@@ -8,6 +16,10 @@ interface Order {
   status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
   date: string;
   paymentMethod: 'cod' | 'bank' | 'card' | 'wallet';
+  address: string;
+  phone: string;
+  items: OrderItem[];
+  note?: string;
 }
 
 export default function Orders() {
@@ -19,20 +31,147 @@ export default function Orders() {
   const [minAmount, setMinAmount] = useState('');
   const [maxAmount, setMaxAmount] = useState('');
   const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>('all');
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
 
   const today = new Date().toISOString().split('T')[0];
 
   const orders: Order[] = [
-    { id: 1001, customer: 'Nguyễn Văn A', total: 1250000, status: 'delivered', date: today, paymentMethod: 'cod' },
-    { id: 1002, customer: 'Trần Thị B', total: 850000, status: 'shipped', date: today, paymentMethod: 'bank' },
-    { id: 1003, customer: 'Lê Văn C', total: 2100000, status: 'processing', date: today, paymentMethod: 'card' },
-    { id: 1004, customer: 'Phạm Thị D', total: 450000, status: 'pending', date: today, paymentMethod: 'wallet' },
-    { id: 1005, customer: 'Hoàng Văn E', total: 3200000, status: 'cancelled', date: '2024-01-12', paymentMethod: 'card' },
-    { id: 1006, customer: 'Nguyễn Thị F', total: 1800000, status: 'delivered', date: today, paymentMethod: 'bank' },
-    { id: 1007, customer: 'Trần Văn G', total: 950000, status: 'processing', date: today, paymentMethod: 'cod' },
-    { id: 1008, customer: 'Lê Thị H', total: 1250000, status: 'pending', date: '2024-01-14', paymentMethod: 'wallet' },
-    { id: 1009, customer: 'Phạm Văn I', total: 2750000, status: 'delivered', date: today, paymentMethod: 'card' },
-    { id: 1010, customer: 'Hoàng Thị K', total: 650000, status: 'shipped', date: '2024-01-13', paymentMethod: 'bank' },
+    {
+      id: 1001,
+      customer: 'Nguyễn Văn A',
+      total: 1250000,
+      status: 'delivered',
+      date: today,
+      paymentMethod: 'cod',
+      address: '12 Nguyễn Thị Minh Khai, Q1, TP.HCM',
+      phone: '0901 234 567',
+      items: [
+        { name: 'Áo thun basic', quantity: 2, price: 250000 },
+        { name: 'Quần jean xanh', quantity: 1, price: 750000 },
+      ],
+      note: 'Giao trong giờ hành chính.',
+    },
+    {
+      id: 1002,
+      customer: 'Trần Thị B',
+      total: 850000,
+      status: 'shipped',
+      date: today,
+      paymentMethod: 'bank',
+      address: '45 Lê Lợi, Q1, TP.HCM',
+      phone: '0902 888 999',
+      items: [
+        { name: 'Đầm công sở', quantity: 1, price: 850000 },
+      ],
+    },
+    {
+      id: 1003,
+      customer: 'Lê Văn C',
+      total: 2100000,
+      status: 'processing',
+      date: today,
+      paymentMethod: 'card',
+      address: '88 Hàm Nghi, Q1, TP.HCM',
+      phone: '0987 654 321',
+      items: [
+        { name: 'Laptop sleeve', quantity: 1, price: 500000 },
+        { name: 'Chuột Logitech', quantity: 1, price: 700000 },
+        { name: 'Bàn phím cơ', quantity: 1, price: 900000 },
+      ],
+    },
+    {
+      id: 1004,
+      customer: 'Phạm Thị D',
+      total: 450000,
+      status: 'pending',
+      date: today,
+      paymentMethod: 'wallet',
+      address: '23 Nguyễn Du, Q1, TP.HCM',
+      phone: '0911 222 333',
+      items: [
+        { name: 'Son dưỡng 3CE', quantity: 1, price: 250000 },
+        { name: 'Phấn nước Laneige', quantity: 1, price: 200000 },
+      ],
+    },
+    {
+      id: 1005,
+      customer: 'Hoàng Văn E',
+      total: 3200000,
+      status: 'cancelled',
+      date: '2024-01-12',
+      paymentMethod: 'card',
+      address: '99 Pasteur, Q3, TP.HCM',
+      phone: '0933 444 555',
+      items: [{ name: 'Samsung Galaxy Buds2', quantity: 2, price: 1600000 }],
+    },
+    {
+      id: 1006,
+      customer: 'Nguyễn Thị F',
+      total: 1800000,
+      status: 'delivered',
+      date: today,
+      paymentMethod: 'bank',
+      address: '18 Cách Mạng Tháng 8, Q3, TP.HCM',
+      phone: '0977 123 456',
+      items: [
+        { name: 'Giày running Nike', quantity: 1, price: 1800000 },
+      ],
+    },
+    {
+      id: 1007,
+      customer: 'Trần Văn G',
+      total: 950000,
+      status: 'processing',
+      date: today,
+      paymentMethod: 'cod',
+      address: '56 Trường Chinh, Tân Bình, TP.HCM',
+      phone: '0903 555 111',
+      items: [
+        { name: 'Loa bluetooth JBL', quantity: 1, price: 950000 },
+      ],
+    },
+    {
+      id: 1008,
+      customer: 'Lê Thị H',
+      total: 1250000,
+      status: 'pending',
+      date: '2024-01-14',
+      paymentMethod: 'wallet',
+      address: '14 Lý Thường Kiệt, Q10, TP.HCM',
+      phone: '0904 777 888',
+      items: [
+        { name: 'Set đồ ngủ lụa', quantity: 1, price: 1250000 },
+      ],
+    },
+    {
+      id: 1009,
+      customer: 'Phạm Văn I',
+      total: 2750000,
+      status: 'delivered',
+      date: today,
+      paymentMethod: 'card',
+      address: '5A Điện Biên Phủ, Q1, TP.HCM',
+      phone: '0905 789 000',
+      items: [
+        { name: 'Tai nghe AirPods Pro', quantity: 1, price: 550000 },
+        { name: 'Macbook Air M2', quantity: 1, price: 2200000 },
+      ],
+      note: 'Khách cần xuất hoá đơn VAT.',
+    },
+    {
+      id: 1010,
+      customer: 'Hoàng Thị K',
+      total: 650000,
+      status: 'shipped',
+      date: '2024-01-13',
+      paymentMethod: 'bank',
+      address: '277A Nguyễn Văn Đậu, Bình Thạnh, TP.HCM',
+      phone: '0906 888 222',
+      items: [
+        { name: 'Balo thời trang', quantity: 1, price: 650000 },
+      ],
+    },
   ];
 
   const stats = useMemo(() => {
@@ -50,6 +189,39 @@ export default function Orders() {
       processingOrders,
       pendingOrders,
       completionRate,
+    };
+  }, [orders, today]);
+
+  const paymentChartData = useMemo(() => {
+    const methods = [
+      { key: 'cod', label: 'Tiền mặt (COD)', color: '#f97316' },
+      { key: 'bank', label: 'Chuyển khoản', color: '#0ea5e9' },
+      { key: 'card', label: 'Thẻ ngân hàng', color: '#8b5cf6' },
+      { key: 'wallet', label: 'Ví điện tử', color: '#10b981' },
+    ];
+    const todayOrders = orders.filter((order) => order.date === today);
+    return methods.map((method) => ({
+      method: method.label,
+      total: todayOrders
+        .filter((order) => order.paymentMethod === method.key)
+        .reduce((sum, order) => sum + order.total, 0),
+      color: method.color,
+    }));
+  }, [orders, today]);
+
+  const cashSummary = useMemo(() => {
+    const todayOrders = orders.filter((order) => order.date === today && order.paymentMethod === 'cod');
+    const received = todayOrders
+      .filter((order) => order.status === 'delivered')
+      .reduce((sum, order) => sum + order.total, 0);
+    const awaiting = todayOrders
+      .filter((order) => order.status !== 'delivered' && order.status !== 'cancelled')
+      .reduce((sum, order) => sum + order.total, 0);
+    return {
+      received,
+      awaiting,
+      total: todayOrders.reduce((sum, order) => sum + order.total, 0),
+      count: todayOrders.length,
     };
   }, [orders, today]);
 
@@ -115,7 +287,7 @@ export default function Orders() {
     });
   }, [orders, searchQuery, statusFilter, dateFilter, dateFrom, dateTo, minAmount, maxAmount, paymentMethodFilter, today]);
 
-  const getStatusColor = (status: string) => {
+  const getStatusBadgeClass = (status: string) => {
     const colors: Record<string, string> = {
       pending: 'bg-yellow-100 text-yellow-800',
       processing: 'bg-blue-100 text-blue-800',
@@ -123,7 +295,8 @@ export default function Orders() {
       delivered: 'bg-green-100 text-green-800',
       cancelled: 'bg-red-100 text-red-800',
     };
-    return colors[status] || 'bg-gray-100 text-gray-800';
+    const colorClass = colors[status] || 'bg-gray-100 text-gray-800';
+    return 'px-2 py-1 text-xs font-semibold rounded-full ' + colorClass;
   };
 
   const getStatusText = (status: string) => {
@@ -147,6 +320,16 @@ export default function Orders() {
     return texts[method] || method;
   };
 
+  const handleViewOrder = (order: Order) => {
+    setSelectedOrder(order);
+    setShowDetailModal(true);
+  };
+
+  const closeDetailModal = () => {
+    setSelectedOrder(null);
+    setShowDetailModal(false);
+  };
+
   const clearFilters = () => {
     setDateFrom('');
     setDateTo('');
@@ -157,9 +340,68 @@ export default function Orders() {
     setStatusFilter('all');
   };
 
+  const handleExportOrders = () => {
+    // Tạo dữ liệu cho Excel
+    const data: any[] = [];
+    
+    // Header
+    data.push(['Mã đơn', 'Khách hàng', 'Số điện thoại', 'Địa chỉ', 'Tổng tiền (VNĐ)', 'Trạng thái', 'Phương thức thanh toán', 'Ngày đặt', 'Số lượng sản phẩm']);
+
+    // Thêm dữ liệu từng đơn hàng
+    filteredOrders.forEach(order => {
+      const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+      
+      // Dòng chính của đơn hàng
+      data.push([
+        order.id,
+        order.customer,
+        order.phone,
+        order.address,
+        order.total,
+        getStatusText(order.status),
+        getPaymentMethodText(order.paymentMethod),
+        order.date,
+        itemCount
+      ]);
+
+      // Thêm chi tiết sản phẩm cho mỗi đơn hàng
+      if (order.items.length > 0) {
+        data.push(['', 'Chi tiết sản phẩm', 'Số lượng', 'Giá', 'Tổng']);
+        order.items.forEach((item) => {
+          data.push(['', item.name, item.quantity, `${item.price}₫`, `${item.price * item.quantity}₫`]);
+        });
+      }
+
+      if (order.note) {
+        data.push(['', `Ghi chú: ${order.note}`, '', '', '']);
+      }
+
+      data.push([]); // Dòng trống giữa các đơn hàng
+    });
+
+    // Tạo workbook và worksheet
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Đơn hàng');
+    
+    // Download file
+    const date = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(wb, `don-hang-export-${date}.xlsx`);
+  };
+
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-gray-900">Quản lý đơn hàng</h1>
+    <>
+      <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold text-gray-900">Quản lý đơn hàng</h1>
+        <button
+          onClick={handleExportOrders}
+          className="flex items-center gap-2 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          <FileSpreadsheet className="w-5 h-5" />
+          Xuất đơn hàng
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow-sm p-4 border border-gray-200">
@@ -222,6 +464,69 @@ export default function Orders() {
               <TrendingUp className="w-6 h-6 text-emerald-600" />
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[2fr,1fr] gap-6">
+        <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-sm text-gray-500 uppercase tracking-wide">Doanh thu theo phương thức</p>
+              <h2 className="text-xl font-semibold text-gray-900">Phân bổ thanh toán hôm nay</h2>
+            </div>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={paymentChartData} barSize={32}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="method" tick={{ fontSize: 12 }} />
+                <YAxis
+                  tickFormatter={(value) => `${(value / 1000000).toFixed(0)}M`}
+                  tick={{ fontSize: 12 }}
+                />
+                <Tooltip
+                  formatter={(value: number) => `${value.toLocaleString('vi-VN')}₫`}
+                  contentStyle={{ borderRadius: 12, borderColor: '#e5e7eb' }}
+                />
+                <Bar dataKey="total" radius={[8, 8, 0, 0]}>
+                  {paymentChartData.map((entry, index) => (
+                    <Cell key={`bar-${index}`} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow border border-gray-200 p-6 flex flex-col justify-between">
+          <div>
+            <p className="text-sm text-gray-500 uppercase tracking-wide">Tiền mặt (COD)</p>
+            <h2 className="text-xl font-semibold text-gray-900">Thực nhận trong ngày</h2>
+            <div className="mt-6 space-y-5">
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Đã thu về</p>
+                <p className="text-3xl font-bold text-emerald-600">
+                  {cashSummary.received.toLocaleString('vi-VN')}₫
+                </p>
+              </div>
+              <div className="rounded-lg border border-amber-100 bg-amber-50 px-4 py-3">
+                <p className="text-xs text-amber-600 uppercase">Đang chờ thu</p>
+                <p className="text-lg font-semibold text-amber-700">
+                  {cashSummary.awaiting.toLocaleString('vi-VN')}₫
+                </p>
+                <p className="text-xs text-amber-600 mt-1">
+                  {cashSummary.count} đơn COD hôm nay
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                <Wallet className="w-4 h-4" />
+                <span>Tổng tiền mặt hôm nay: {cashSummary.total.toLocaleString('vi-VN')}₫</span>
+              </div>
+            </div>
+          </div>
+          <p className="text-xs text-gray-400 mt-8">
+            Chỉ tính các đơn có trạng thái đã giao và shipper xác nhận đã thu tiền khách.
+          </p>
         </div>
       </div>
 
@@ -429,7 +734,11 @@ export default function Orders() {
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
-                <tr key={order.id} className="hover:bg-gray-50">
+                <tr
+                  key={order.id}
+                  className="hover:bg-blue-50/50 cursor-pointer transition-colors"
+                  onClick={() => handleViewOrder(order)}
+                >
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                     #{order.id}
                   </td>
@@ -440,7 +749,7 @@ export default function Orders() {
                     {order.total.toLocaleString('vi-VN')}₫
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(order.status)}`}>
+                    <span className={getStatusBadgeClass(order.status)}>
                       {getStatusText(order.status)}
                     </span>
                   </td>
@@ -452,7 +761,13 @@ export default function Orders() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <div className="flex items-center justify-end gap-2">
-                      <button className="text-blue-600 hover:text-blue-900">
+                      <button
+                        className="text-blue-600 hover:text-blue-900"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleViewOrder(order);
+                        }}
+                      >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button className="text-green-600 hover:text-green-900">
@@ -466,7 +781,82 @@ export default function Orders() {
           </table>
         </div>
       </div>
-    </div>
+      </div>
+
+      {showDetailModal && selectedOrder && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-gray-400">Chi tiết đơn hàng</p>
+              <h3 className="text-2xl font-semibold text-gray-900">#{selectedOrder.id}</h3>
+              <div className="mt-2 flex items-center gap-3 text-sm text-gray-500">
+                <span className={getStatusBadgeClass(selectedOrder.status)}>
+                  {getStatusText(selectedOrder.status)}
+                </span>
+                <span>{selectedOrder.date}</span>
+              </div>
+            </div>
+            <button
+              onClick={closeDetailModal}
+              className="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 px-6 py-6">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-gray-100 p-4">
+                <p className="text-xs text-gray-500 uppercase mb-2">Khách hàng</p>
+                <p className="text-lg font-semibold text-gray-900">{selectedOrder.customer}</p>
+                <p className="text-sm text-gray-600">{selectedOrder.phone}</p>
+                <p className="text-sm text-gray-600 mt-2">{selectedOrder.address}</p>
+              </div>
+              <div className="rounded-xl border border-gray-100 p-4">
+                <p className="text-xs text-gray-500 uppercase mb-2">Thanh toán</p>
+                <p className="text-lg font-semibold text-gray-900 mb-1">
+                  {selectedOrder.total.toLocaleString('vi-VN')}₫
+                </p>
+                <p className="text-sm text-gray-600">{getPaymentMethodText(selectedOrder.paymentMethod)}</p>
+                {selectedOrder.paymentMethod === 'cod' && selectedOrder.status === 'delivered' && (
+                  <p className="text-xs text-emerald-600 mt-2">Đã xác nhận thu tiền từ shipper</p>
+                )}
+              </div>
+            </div>
+            <div className="rounded-xl border border-gray-100 p-4">
+              <p className="text-xs text-gray-500 uppercase mb-3">Sản phẩm</p>
+              <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
+                {selectedOrder.items.map((item, idx) => (
+                  <div key={idx} className="flex items-center justify-between border-b border-gray-100 pb-2 last:border-b-0 last:pb-0">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{item.name}</p>
+                      <p className="text-xs text-gray-500">Số lượng: {item.quantity}</p>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {(item.price * item.quantity).toLocaleString('vi-VN')}₫
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between border-t border-gray-100 pt-3 mt-3">
+                <span className="text-sm text-gray-600">Tổng cộng</span>
+                <span className="text-lg font-semibold text-gray-900">
+                  {selectedOrder.total.toLocaleString('vi-VN')}₫
+                </span>
+              </div>
+            </div>
+          </div>
+          {selectedOrder.note && (
+            <div className="px-6 pb-6">
+              <p className="text-xs text-gray-500 uppercase mb-2">Ghi chú</p>
+              <p className="text-sm text-gray-700 bg-gray-50 rounded-xl px-4 py-3">{selectedOrder.note}</p>
+            </div>
+          )}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

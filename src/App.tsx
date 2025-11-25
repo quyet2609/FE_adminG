@@ -8,10 +8,10 @@ import Products from './pages/Products';
 import Orders from './pages/Orders';
 import Categories from './pages/Categories';
 import Banners from './pages/Banners';
+import FlashSale from './pages/FlashSale';
 import Customers from './pages/Customers';
 import Accounts from './pages/Accounts';
 import Reviews from './pages/Reviews';
-import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 
 function App() {
@@ -33,10 +33,10 @@ function App() {
             <Route path="orders" element={<Orders />} />
             <Route path="categories" element={<Categories />} />
             <Route path="banners" element={<Banners />} />
+            <Route path="flash-sale" element={<FlashSale />} />
             <Route path="customers" element={<Customers />} />
             <Route path="accounts" element={<Accounts />} />
             <Route path="reviews" element={<Reviews />} />
-            <Route path="reports" element={<Reports />} />
             <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

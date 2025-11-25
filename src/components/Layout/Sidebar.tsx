@@ -6,10 +6,10 @@ import {
   FolderTree,
   Users,
   Settings,
-  BarChart3,
   Image,
   UserCog,
-  Star
+  Star,
+  Zap
 } from 'lucide-react';
 
 interface MenuItem {
@@ -24,10 +24,10 @@ const menuItems: MenuItem[] = [
   { name: 'Đơn hàng', path: '/orders', icon: ShoppingCart },
   { name: 'Danh mục', path: '/categories', icon: FolderTree },
   { name: 'Banner', path: '/banners', icon: Image },
+  { name: 'Flash Sale', path: '/flash-sale', icon: Zap },
   { name: 'Khách hàng', path: '/customers', icon: Users },
   { name: 'Tài khoản', path: '/accounts', icon: UserCog },
   { name: 'Đánh giá', path: '/reviews', icon: Star },
-  { name: 'Báo cáo', path: '/reports', icon: BarChart3 },
   { name: 'Cài đặt', path: '/settings', icon: Settings },
 ];
 

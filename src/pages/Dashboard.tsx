@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { DollarSign, ShoppingCart, Users, TrendingUp, ArrowUpRight, ArrowDownRight, PieChart as PieChartIcon, BarChart3 } from 'lucide-react';
+import { DollarSign, ShoppingCart, Users, TrendingUp, ArrowUpRight, ArrowDownRight, PieChart as PieChartIcon, BarChart3, FileSpreadsheet } from 'lucide-react';
 import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, ReferenceLine, PieChart, Pie, Cell, AreaChart, Area, BarChart, Bar } from 'recharts';
+import * as XLSX from 'xlsx';
 
 const stats = [
   {
@@ -95,13 +96,18 @@ const growthData = [
 ];
 
 const customerData = [
-  { period: 'Tháng 1', total: 4500, new: 320, returning: 4180 },
-  { period: 'Tháng 2', total: 4800, new: 380, returning: 4420 },
-  { period: 'Tháng 3', total: 5100, new: 420, returning: 4680 },
-  { period: 'Tháng 4', total: 5400, new: 450, returning: 4950 },
-  { period: 'Tháng 5', total: 5600, new: 480, returning: 5120 },
-  { period: 'Tháng 6', total: 5678, new: 520, returning: 5158 },
+  { period: 'Tháng 1', total: 4500, new: 320 },
+  { period: 'Tháng 2', total: 4800, new: 380 },
+  { period: 'Tháng 3', total: 5100, new: 420 },
+  { period: 'Tháng 4', total: 5400, new: 450 },
+  { period: 'Tháng 5', total: 5600, new: 480 },
+  { period: 'Tháng 6', total: 5678, new: 520 },
 ];
+
+const totalCategoryRevenue = revenueByCategory.reduce((sum, item) => sum + item.value, 0);
+const totalCustomers = customerData.reduce((sum, row) => sum + row.total, 0);
+const totalNewCustomers = customerData.reduce((sum, row) => sum + row.new, 0);
+const latestCustomerEntry = customerData[customerData.length - 1];
 
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b'];
 
@@ -207,9 +213,101 @@ export default function Dashboard() {
     );
   };
 
+  const handleExportData = () => {
+    // Tạo dữ liệu để export
+    const exportData = {
+      stats: stats.map(stat => ({
+        name: stat.name,
+        value: stat.value,
+        change: stat.change,
+      })),
+      revenueData: getChartData().map(item => ({
+        period: item[getXAxisKey()],
+        revenue: item.revenue,
+      })),
+      revenueByCategory: revenueByCategory.map(item => ({
+        category: item.name,
+        revenue: item.value,
+        percentage: ((item.value / totalCategoryRevenue) * 100).toFixed(2) + '%',
+      })),
+      customerData: customerData.map(item => ({
+        period: item.period,
+        totalCustomers: item.total,
+        newCustomers: item.new,
+      })),
+      growthData: growthData.map(item => ({
+        week: item.week,
+        growth: item.growth + '%',
+        revenue: item.revenue,
+      })),
+    };
+
+    // Tạo workbook
+    const wb = XLSX.utils.book_new();
+
+    // Sheet 1: Thống kê tổng quan
+    const statsData = [
+      ['THỐNG KÊ TỔNG QUAN'],
+      ['Tên chỉ số', 'Giá trị', 'Thay đổi'],
+      ...exportData.stats.map(stat => [stat.name, stat.value, stat.change])
+    ];
+    const ws1 = XLSX.utils.aoa_to_sheet(statsData);
+    XLSX.utils.book_append_sheet(wb, ws1, 'Thống kê tổng quan');
+
+    // Sheet 2: Doanh thu
+    const revenueTitle = viewType === 'day' ? 'DOANH THU THEO NGÀY' : viewType === 'month' ? 'DOANH THU THEO THÁNG' : 'DOANH THU THEO NĂM';
+    const revenueData = [
+      [revenueTitle],
+      ['Kỳ', 'Doanh thu (VNĐ)'],
+      ...exportData.revenueData.map(item => [item.period, item.revenue])
+    ];
+    const ws2 = XLSX.utils.aoa_to_sheet(revenueData);
+    XLSX.utils.book_append_sheet(wb, ws2, 'Doanh thu');
+
+    // Sheet 3: Doanh thu theo danh mục
+    const categoryData = [
+      ['DOANH THU THEO DANH MỤC'],
+      ['Danh mục', 'Doanh thu (VNĐ)', 'Tỷ lệ'],
+      ...exportData.revenueByCategory.map(item => [item.category, item.revenue, item.percentage])
+    ];
+    const ws3 = XLSX.utils.aoa_to_sheet(categoryData);
+    XLSX.utils.book_append_sheet(wb, ws3, 'Doanh thu theo danh mục');
+
+    // Sheet 4: Thống kê khách hàng
+    const customerDataSheet = [
+      ['THỐNG KÊ KHÁCH HÀNG'],
+      ['Kỳ', 'Tổng khách hàng', 'Khách hàng mới'],
+      ...exportData.customerData.map(item => [item.period, item.totalCustomers, item.newCustomers])
+    ];
+    const ws4 = XLSX.utils.aoa_to_sheet(customerDataSheet);
+    XLSX.utils.book_append_sheet(wb, ws4, 'Khách hàng');
+
+    // Sheet 5: Tăng trưởng doanh thu
+    const growthDataSheet = [
+      ['TĂNG TRƯỞNG DOANH THU'],
+      ['Tuần', 'Tỷ lệ tăng trưởng', 'Doanh thu (VNĐ)'],
+      ...exportData.growthData.map(item => [item.week, item.growth, item.revenue])
+    ];
+    const ws5 = XLSX.utils.aoa_to_sheet(growthDataSheet);
+    XLSX.utils.book_append_sheet(wb, ws5, 'Tăng trưởng');
+
+    // Download file
+    const date = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(wb, `dashboard-export-${date}.xlsx`);
+  };
+
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <button
+          onClick={handleExportData}
+          className="flex items-center gap-2 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          <FileSpreadsheet className="w-5 h-5" />
+          Xuất dữ liệu
+        </button>
+      </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat) => {
@@ -352,24 +450,23 @@ export default function Dashboard() {
               )}
             </button>
           </div>
-          <ResponsiveContainer width="100%" height={300}>
+          <div className="relative h-72">
+            <ResponsiveContainer width="100%" height="100%">
             {chartType === 'pie' ? (
               <PieChart>
                 <Pie
                   data={revenueByCategory}
                   cx="50%"
                   cy="50%"
+                    innerRadius={60}
+                    outerRadius={105}
+                    paddingAngle={2}
+                    dataKey="value"
                   labelLine={false}
-                  label={(props: any) => {
-                    const { name, percent } = props;
-                    return `${name}: ${((percent as number) * 100).toFixed(0)}%`;
-                  }}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
+                    label={({ percent }: any) => `${((percent as number) * 100).toFixed(0)}%`}
                 >
                   {revenueByCategory.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="#fff" strokeWidth={2} />
                   ))}
                 </Pie>
                 <Tooltip 
@@ -397,63 +494,85 @@ export default function Dashboard() {
               </BarChart>
             )}
           </ResponsiveContainer>
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            {revenueByCategory.map((item, index) => (
-              <div key={item.name} className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded" style={{ backgroundColor: COLORS[index] }}></div>
+            {chartType === 'pie' && (
+              <div className="absolute inset-0 flex items-center justify-center flex-col pointer-events-none">
+                <p className="text-sm text-gray-500">Tổng doanh thu</p>
+                <p className="text-2xl font-semibold text-gray-900">
+                  {(totalCategoryRevenue / 1000000).toFixed(0)}M₫
+                </p>
+              </div>
+            )}
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-4">
+            {revenueByCategory.map((item, index) => {
+              const percent = (item.value / totalCategoryRevenue) * 100;
+              return (
+                <div key={item.name} className="flex items-center gap-3">
+                  <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS[index] }}></div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{item.name}</p>
-                  <p className="text-xs text-gray-500">{(item.value / 1000000).toFixed(1)}M₫</p>
+                    <p className="text-sm font-semibold text-gray-900">{item.name}</p>
+                    <p className="text-xs text-gray-500">{percent.toFixed(0)}% • {(item.value / 1000000).toFixed(1)}M₫</p>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Bảng khách hàng */}
         <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Thống kê khách hàng</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">Thời kỳ</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Tổng KH</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">KH mới</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">KH quay lại</th>
-                </tr>
-              </thead>
-              <tbody>
-                {customerData.map((row, index) => (
-                  <tr key={index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                    <td className="py-3 px-4 text-sm text-gray-900">{row.period}</td>
-                    <td className="py-3 px-4 text-sm text-right font-medium text-gray-900">
-                      {row.total.toLocaleString('vi-VN')}
-                    </td>
-                    <td className="py-3 px-4 text-sm text-right text-green-600 font-medium">
-                      +{row.new.toLocaleString('vi-VN')}
-                    </td>
-                    <td className="py-3 px-4 text-sm text-right text-blue-600">
-                      {row.returning.toLocaleString('vi-VN')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr className="bg-gray-50">
-                  <td className="py-3 px-4 text-sm font-semibold text-gray-900">Tổng cộng</td>
-                  <td className="py-3 px-4 text-sm text-right font-semibold text-gray-900">
-                    {customerData.reduce((sum, row) => sum + row.total, 0).toLocaleString('vi-VN')}
-                  </td>
-                  <td className="py-3 px-4 text-sm text-right font-semibold text-green-600">
-                    +{customerData.reduce((sum, row) => sum + row.new, 0).toLocaleString('vi-VN')}
-                  </td>
-                  <td className="py-3 px-4 text-sm text-right font-semibold text-blue-600">
-                    {customerData.reduce((sum, row) => sum + row.returning, 0).toLocaleString('vi-VN')}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">Thống kê khách hàng</h2>
+              <p className="text-sm text-gray-500">Theo dõi tổng khách hàng và lượng khách mới</p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-gray-500">Tổng 6 tháng</p>
+              <p className="text-3xl font-bold text-gray-900">{totalCustomers.toLocaleString('vi-VN')}</p>
+              <p className="text-xs text-green-600">+{totalNewCustomers.toLocaleString('vi-VN')} khách mới</p>
+            </div>
+          </div>
+          <div className="mt-6 h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={customerData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="period" stroke="#6b7280" />
+                <YAxis 
+                  stroke="#6b7280"
+                  tickFormatter={(value) => value.toLocaleString('vi-VN')}
+                />
+                <Tooltip 
+                  formatter={(value: number, name: string) => {
+                    const label = name === 'total' ? 'Tổng KH' : 'KH mới';
+                    return [`${value.toLocaleString('vi-VN')}`, label];
+                  }}
+                  contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+                />
+                <Legend 
+                  formatter={(value) => {
+                    if (value === 'total') return 'Tổng KH';
+                    if (value === 'new') return 'KH mới';
+                    return value;
+                  }}
+                />
+                <Bar dataKey="total" name="Tổng KH" fill="#6366f1" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="new" name="KH mới" fill="#10b981" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-lg border border-indigo-100 bg-indigo-50/60">
+              <p className="text-sm text-indigo-600">Tháng gần nhất</p>
+              <p className="text-2xl font-semibold text-gray-900">{latestCustomerEntry.total.toLocaleString('vi-VN')}</p>
+              <p className="text-xs text-gray-500">Tổng khách hàng</p>
+            </div>
+            <div className="p-4 rounded-lg border border-green-100 bg-green-50/60">
+              <p className="text-sm text-green-600">Khách mới</p>
+              <p className="text-2xl font-semibold text-gray-900">
+                +{latestCustomerEntry.new.toLocaleString('vi-VN')}
+              </p>
+              <p className="text-xs text-gray-500">So với tháng trước</p>
+            </div>
           </div>
         </div>
       </div>
